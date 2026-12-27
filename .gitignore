@@ -1,0 +1,32 @@
+# Local builds and editor state
+/build/
+/.build/
+DerivedData/
+*.app/
+*.dSYM/
+*.xcuserstate
+xcuserdata/
+*.o
+*.log
+*.zip
+.DS_Store
+.DS_Store?
+._*
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+
+# Local settings, profile exports, backups and signing material
+.env
+.env.*
+*.json
+Backups/
+backup-*/
+*.mobileprovision
+*.provisionprofile
+*.p12
+*.p8
+*.pem
+*.key
+*.cer
