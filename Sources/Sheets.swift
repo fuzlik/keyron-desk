@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import ServiceManagement
 
 struct SheetTitle:View {
     let title:String
@@ -19,13 +20,65 @@ struct NameSheet:View {
         }.padding(26).frame(width:400)
     }
 }
+private enum ProfileService {
+    case off, enabled, pending, legacy
+    static let agent=SMAppService.agent(plistName:"local.keyron.desk.agent.plist")
+    static var current:ProfileService {
+        let files=FileManager.default
+        let legacyPlist=files.homeDirectoryForCurrentUser.appendingPathComponent("Library/LaunchAgents/local.keyron.scout.modifiers.plist")
+        if files.fileExists(atPath:legacyPlist.path),
+           files.fileExists(atPath:Disk.directory.appendingPathComponent("KeyronProfile").path) {
+            return .legacy
+        }
+        switch agent.status {
+        case .enabled:return .enabled
+        case .requiresApproval:return .pending
+        default:return .off
+        }
+    }
+    static func enable() throws {
+        let folder=Bundle.main.bundleURL.deletingLastPathComponent().standardizedFileURL.path
+        let userApps=FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications").path
+        guard folder=="/Applications" || folder==userApps else {
+            throw Issue("Перенеси Keyron Desk в «Программы» и открой оттуда.")
+        }
+        try agent.register()
+    }
+}
 struct OptionsSheet:View {
     @State var autoRestore=Disk.automatic
+    @State private var service=ProfileService.current
     @State var problem=""
     @ObservedObject var desk:Desk
-    var installed:Bool {
-        FileManager.default.fileExists(atPath:FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/LaunchAgents/local.keyron.scout.modifiers.plist").path) &&
-        FileManager.default.fileExists(atPath:Disk.directory.appendingPathComponent("KeyronProfile").path)
+    private func changeService(_ enable:Bool) {
+        problem=""
+        do {
+            if enable {try ProfileService.enable()}
+            else {try ProfileService.agent.unregister()}
+        } catch {problem=error.localizedDescription}
+        service=ProfileService.current
+        if service == .pending {problem=""}
+    }
+    @ViewBuilder private var serviceControls:some View {
+        if service != .legacy {
+            Toggle("Фоновая служба",isOn:Binding(
+                get:{service != .off},set:changeService
+            )).toggleStyle(.switch).font(.headline)
+        }
+        switch service {
+        case .off:
+            Text("Включи службу, чтобы восстанавливать профиль при входе на Mac и подключении устройств по Bluetooth.").fixedSize(horizontal:false,vertical:true)
+        case .pending:
+            Text("Разреши фоновую работу Keyron Desk в настройках macOS.").fixedSize(horizontal:false,vertical:true)
+            Button("Открыть настройки macOS"){SMAppService.openSystemSettingsLoginItems()}.buttonStyle(ActionStyle())
+        case .enabled,.legacy:
+            Toggle("Восстанавливать профиль автоматически",isOn:Binding(
+                get:{autoRestore}, set:{enabled in
+                    do {try Disk.automatic(enabled);autoRestore=enabled;problem=""}
+                    catch {problem=error.localizedDescription}
+                })).toggleStyle(.switch).font(.headline)
+            Text(autoRestore ? "При входе и подключении по Bluetooth Mac вернёт активный профиль. Закрытие окна сохранит автопрофили в фоне. Для остановки выбери ⌘Q." : "После подключения выбери профиль и нажми «Применить».").fixedSize(horizontal:false,vertical:true)
+        }
     }
     var body:some View {
         VStack(alignment:.leading,spacing:18) {
@@ -47,15 +100,8 @@ struct OptionsSheet:View {
                     do {try desk.setMenuEnabled(enabled);problem=""}
                     catch {problem=error.localizedDescription}
                 })).toggleStyle(.switch).font(.headline)
-            if installed {
-                Toggle("Восстанавливать профиль автоматически",isOn:Binding(
-                    get:{autoRestore}, set:{enabled in
-                        do {try Disk.automatic(enabled);autoRestore=enabled;problem=""}
-                        catch {problem=error.localizedDescription}
-                    })).toggleStyle(.switch).font(.headline)
-            }
-            if !problem.isEmpty {Text(problem).foregroundStyle(Color.red)}
-            Text(installed ? (autoRestore ? "При входе и подключении по Bluetooth Mac вернёт активный профиль. Закрытие окна сохранит автопрофили в фоне. Для остановки выбери ⌘Q." : "После подключения выберите профиль и нажмите «Применить».") : "Автовосстановление не установлено. Для ручного применения подключите устройства и выберите профиль.").fixedSize(horizontal:false,vertical:true)
+            serviceControls
+            if !problem.isEmpty {Text(problem).foregroundStyle(Color.red).fixedSize(horizontal:false,vertical:true)}
             Text("Правила используют только идентификатор активной программы. Профили остаются на Mac. История работы и нажатия не сохраняются.").foregroundStyle(Color.muted).fixedSize(horizontal:false,vertical:true)
             HStack {
                 Button("Папка профилей"){NSWorkspace.shared.selectFile(Disk.file.path,inFileViewerRootedAtPath:Disk.directory.path)}.buttonStyle(ActionStyle())
@@ -64,6 +110,9 @@ struct OptionsSheet:View {
                 Button("Закрыть"){desk.overlay=nil}.buttonStyle(ActionStyle(primary:true)).keyboardShortcut(.cancelAction)
             }
         }.padding(26).frame(width:472)
+         .onReceive(NotificationCenter.default.publisher(for:NSApplication.didBecomeActiveNotification)){_ in
+            service=ProfileService.current
+         }
     }
 }
 struct TestSheet:View {

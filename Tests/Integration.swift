@@ -11,6 +11,22 @@ import Foundation
             KDTestSetDevice(device.rawValue,v)
         }
         connect(.mouse);connect(.keyboard)
+        let firstLaunch=try Disk.openLibrary(suggestRulesOnCreate:true)
+        precondition(firstLaunch.valid && firstLaunch.automation?.items.count==5)
+        var customized=firstLaunch
+        customized.automation=nil
+        customized.profiles[0].name="Custom"
+        try Disk.save(customized)
+        let reopened=try Disk.openLibrary(suggestRulesOnCreate:true)
+        precondition(reopened==customized)
+        try FileManager.default.removeItem(at:Disk.file)
+        print("PASS first launch from DMG initializes rules once and preserves existing settings")
+        var highWheel=base
+        highWheel.wheel=196608
+        var highLibrary=Library(highWheel)
+        highLibrary.addSuggestedRules()
+        precondition(highLibrary.valid && highLibrary.baseline==highWheel)
+        print("PASS valid presets even at maximum initial wheel speed")
         let lib=try Disk.openLibrary()
         let store=Desk(lib,monitor:false)
         precondition(!store.canApply)

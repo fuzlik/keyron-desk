@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>local.keyron.desk.agent</string>
+	<key>BundleProgram</key>
+	<string>Contents/Helpers/KeyronProfile</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>KeyronProfile</string>
+		<string>--on-connect</string>
+	</array>
+	<key>LaunchEvents</key>
+	<dict>
+		<key>com.apple.iokit.matching</key>
+		<dict>
+			<key>KeyronScoutConnected</key>
+			<dict>
+				<key>IOMatchLaunchStream</key>
+				<true/>
+				<key>IOProviderClass</key>
+				<string>AppleUserHIDEventService</string>
+				<key>IOPropertyMatch</key>
+				<dict>
+					<key>PrimaryUsage</key>
+					<integer>6</integer>
+					<key>PrimaryUsagePage</key>
+					<integer>1</integer>
+					<key>Product</key>
+					<string>KEYRON Scout 5.0 </string>
+					<key>ProductID</key>
+					<integer>13330</integer>
+					<key>VendorID</key>
+					<integer>14</integer>
+				</dict>
+			</dict>
+			<key>MouseConnected</key>
+			<dict>
+				<key>IOMatchLaunchStream</key>
+				<true/>
+				<key>IOProviderClass</key>
+				<string>AppleUserHIDEventService</string>
+				<key>IOPropertyMatch</key>
+				<dict>
+					<key>PrimaryUsage</key>
+					<integer>2</integer>
+					<key>PrimaryUsagePage</key>
+					<integer>1</integer>
+					<key>Product</key>
+					<string>KRN WM-T08-1</string>
+					<key>ProductID</key>
+					<integer>18</integer>
+					<key>VendorID</key>
+					<integer>12994</integer>
+				</dict>
+			</dict>
+		</dict>
+	</dict>
+	<key>ProcessType</key>
+	<string>Background</string>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>LimitLoadToSessionType</key>
+	<string>Aqua</string>
+	<key>ThrottleInterval</key>
+	<integer>2</integer>
+</dict>
+</plist>

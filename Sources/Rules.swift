@@ -46,7 +46,7 @@ extension Library {
         var typing=base.tuning
         typing.interval=min(typing.interval,33_333_333)
         typing.delay=min(typing.delay,380_000_000)
-        typing.wheel=min(max(8192,Int(Double(baseline.wheel)*2.5)),Int((Double(typing.wheel)*1.18).rounded()))
+        typing.wheel=min(196608,max(8192,Int(Double(baseline.wheel)*2.5)),Int((Double(typing.wheel)*1.18).rounded()))
         let code=Profile(name:unique("Код и текст"),symbol:"chevron.left.forwardslash.chevron.right",tuning:typing)
         profiles.append(code)
         var message=base.tuning
@@ -54,7 +54,7 @@ extension Library {
         let chats=Profile(name:unique("Общение"),symbol:"bubble.left.and.bubble.right",tuning:message)
         profiles.append(chats)
         var web=base.tuning
-        web.wheel=min(max(8192,Int(Double(baseline.wheel)*2.5)),Int((Double(web.wheel)*1.1).rounded()))
+        web.wheel=min(196608,max(8192,Int(Double(baseline.wheel)*2.5)),Int((Double(web.wheel)*1.1).rounded()))
         let browser=Profile(name:unique("Браузер"),symbol:"globe",tuning:web)
         profiles.append(browser)
         automation=AppRules(enabled:true,baseID:base.id,items:[

@@ -1,10 +1,19 @@
 import AppKit
 
 @main struct Agent {
+    // The DMG ships the helper inside the app. The source installer keeps a standalone copy.
+    static var applicationURL:URL {
+        if let executable=Bundle.main.executableURL {
+            let contents=executable.deletingLastPathComponent().deletingLastPathComponent()
+            let app=contents.deletingLastPathComponent()
+            if contents.lastPathComponent=="Contents", app.pathExtension=="app" {return app}
+        }
+        return FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications/Keyron Desk.app")
+    }
     static func startAppIfNeeded() {
         guard let lib=try? Disk.load(), lib.needsBackground,
               NSRunningApplication.runningApplications(withBundleIdentifier:"local.keyron.desk").isEmpty else{return}
-        let url=FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications/Keyron Desk.app")
+        let url=applicationURL
         guard Bundle(url:url)?.bundleIdentifier=="local.keyron.desk" else{return}
         let config=NSWorkspace.OpenConfiguration()
         config.activates=false
@@ -14,6 +23,10 @@ import AppKit
     }
     static func main() throws {
         switch CommandLine.arguments.dropFirst().first {
+        case "--version":
+            guard let bundle=Bundle(url:applicationURL),bundle.bundleIdentifier=="local.keyron.desk",
+                  let version=bundle.infoDictionary?["CFBundleShortVersionString"] as? String else {exit(1)}
+            print("KeyronProfile", version)
         case "--export":
             guard CommandLine.arguments.count==3 else {exit(64)}
             let url=URL(fileURLWithPath:CommandLine.arguments[2])

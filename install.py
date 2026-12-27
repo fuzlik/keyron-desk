@@ -20,14 +20,10 @@ def write_atomic(path,data,mode):
         t.write(data)
         os.chmod(t.name, mode)
     os.replace(t.name, path)
-def trigger(name,vid,pid,usage):
-    return {"IOMatchLaunchStream":True, "IOProviderClass":"AppleUserHIDEventService",
-       "IOPropertyMatch":{"PrimaryUsage":usage,"PrimaryUsagePage":1,"Product":name,"ProductID":pid,"VendorID":vid}}
-events={"KeyronScoutConnected":trigger("KEYRON Scout 5.0 ",14,13330,6),
-        "MouseConnected":trigger("KRN WM-T08-1",12994,18,2)}
-config={"Label":label,"LaunchEvents":{"com.apple.iokit.matching":events},
-        "ProgramArguments":[str(helper),"--on-connect"], "ProcessType":"Background",
-        "RunAtLoad":True,"LimitLoadToSessionType":"Aqua","ThrottleInterval":2}
+config=plistlib.loads((root / "Resources/local.keyron.desk.agent.plist").read_bytes())
+config.pop("BundleProgram")
+config["Label"]=label
+config["ProgramArguments"]=[str(helper),"--on-connect"]
 prior = launch.read_bytes() if launch.exists() else None
 if prior:
     prev = plistlib.loads(prior)

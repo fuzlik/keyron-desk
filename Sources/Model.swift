@@ -79,7 +79,7 @@ struct Library: Codable, Equatable {
         design.interval=50_000_000; design.delay=500_000_000
         var text=baseline
         text.interval=33_333_333; text.delay=416_666_667
-        text.wheel=Int(Double(baseline.wheel)*1.25)
+        text.wheel=min(196608,Int(Double(baseline.wheel)*1.25))
         profiles=[Profile(name:"Основной",symbol:"slider.horizontal.3",tuning:baseline),
                   Profile(name:"Дизайн",symbol:"pen.tip",tuning:design),
                   Profile(name:"Текст",symbol:"text.cursor",tuning:text)]
@@ -157,10 +157,11 @@ enum Disk {
         let encoder=JSONEncoder();encoder.outputFormatting=[.prettyPrinted,.sortedKeys]
         try encoder.encode(lib).write(to:url,options:.atomic)
     }
-    static func openLibrary() throws -> Library {
+    static func openLibrary(suggestRulesOnCreate:Bool=false) throws -> Library {
         try locked {
             if FileManager.default.fileExists(atPath:file.path){return try load()}
-            let lib=Library(Hardware().initial())
+            var lib=Library(Hardware().initial())
+            if suggestRulesOnCreate {lib.addSuggestedRules()}
             try save(lib)
             return lib
         }

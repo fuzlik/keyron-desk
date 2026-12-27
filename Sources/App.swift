@@ -2,6 +2,10 @@ import SwiftUI
 import AppKit
 @main struct KeyronDesk {
     static func main() {
+        if CommandLine.arguments.dropFirst().first == "--version" {
+            print("Keyron Desk", Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "unknown")
+            return
+        }
         let app=NSApplication.shared
         let delegate=Delegate()
         app.delegate=delegate
@@ -15,7 +19,7 @@ final class Delegate:NSObject,NSApplicationDelegate,NSWindowDelegate {
     var focus:AppFocus?
     var tray:TrayController?
     func applicationDidFinishLaunching(_ notification:Notification) {
-        do {desk=Desk(try Disk.openLibrary());desk.showHome=true}
+        do {desk=Desk(try Disk.openLibrary(suggestRulesOnCreate:true));desk.showHome=true}
         catch {
             let alert=NSAlert(error:error)
             alert.runModal();NSApp.terminate(nil);return
