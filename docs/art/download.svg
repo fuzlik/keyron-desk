@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="207" height="46" viewBox="0 0 207 46" role="img" aria-labelledby="name">
+  <title id="name">Скачать Keyron Desk для Mac</title>
+  <defs>
+    <linearGradient id="cap" x2="0" y2="1">
+      <stop stop-color="#ff704c"/>
+      <stop offset="1" stop-color="#ff4c29"/>
+    </linearGradient>
+  </defs>
+  <rect y="2" width="207" height="44" rx="11" fill="#ad210c"/>
+  <rect x=".5" y=".5" width="206" height="42" rx="10.5" fill="url(#cap)" stroke="#ff825d"/>
+  <g stroke="#120e0d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M25 12v13m-5-5 5 5 5-5M16 25v3q0 2 2 2h14q2 0 2-2v-3"/>
+  </g>
+  <text x="118" y="27.3" text-anchor="middle" fill="#120e0d" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="700">Скачать для Mac</text>
+</svg>

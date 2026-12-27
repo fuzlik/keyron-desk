@@ -1,6 +1,8 @@
 # Руководство по Keyron Desk
 
-[← К проекту](../README.md)
+[← К проекту](../README.md) · [Установка](../README.md#установка-из-dmg) · [Релиз 2.0](https://github.com/fuzlik/keyron-desk/releases/tag/v2.0)
+
+[Клавиатура](#клавиатура-scout-g953) · [Мышь](#мышь) · [Автопрофили](#автопрофили) · [Перенос настроек](#перенос-настроек) · [Автовосстановление](#автовосстановление) · [Сборка](#сборка-и-тестирование)
 
 Локальное приложение для Apple Silicon. Версия 2.0 рассчитана на мышь KRN WM-T08-1 и клавиатуру KEYRON Scout 5.0 (Scout G953), подключённые по Bluetooth LE. Скачайте [DMG для Mac](https://github.com/fuzlik/keyron-desk/releases/download/v2.0/Keyron-Desk-2.0-arm64.dmg) и следуйте [инструкции по установке](../README.md#установка-из-dmg).
 
